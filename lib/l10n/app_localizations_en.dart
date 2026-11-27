@@ -106,6 +106,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get undo => 'Undo';
 
   @override
+  String get undoOutTitle => 'Out of undos';
+
+  @override
+  String get undoOutBody => 'Watch a short ad to get more undos?';
+
+  @override
+  String get undoWatchAd => 'Watch ad';
+
+  @override
   String get hint => 'Hint';
 
   @override

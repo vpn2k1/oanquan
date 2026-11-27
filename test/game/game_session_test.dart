@@ -26,6 +26,49 @@ List<Player> humans(int n) => [
 void main() {
   const engine = RulesEngine();
 
+  test('ván máy có một undo; lưu quota và reset khi chơi lại', () async {
+    final c = await makeContainer();
+    final ctl = c.read(gameSessionProvider.notifier)..aiDelay = Duration.zero;
+    ctl.start(GameConfig.preset(2), [
+      const Player(id: 0, name: 'Người'),
+      const Player(id: 1, name: 'Máy', type: PlayerType.ai),
+    ]);
+    Future<void> playRound() async {
+      ctl.submitMove(
+        engine.getLegalMoves(c.read(gameSessionProvider)!.current).first,
+      );
+      for (var i = 0; i < 1000; i++) {
+        final s = c.read(gameSessionProvider)!;
+        if (s.pending != null) {
+          ctl.animationDone(s.pending!.id);
+        } else if (!s.busy) {
+          return;
+        } else {
+          await Future<void>.delayed(const Duration(milliseconds: 5));
+        }
+      }
+      fail('AI không hoàn tất lượt');
+    }
+
+    await playRound();
+    ctl.undo();
+    expect(c.read(gameSessionProvider)!.current.moveNumber, 0);
+    expect(c.read(gameSessionProvider)!.aiUndosLeft, 0);
+    expect(c.read(saveRepositoryProvider).load()!.aiUndosLeft, 0);
+    ctl.abandon();
+    expect(ctl.resumeSaved(), isTrue);
+    expect(c.read(gameSessionProvider)!.aiUndosLeft, 0);
+    await playRound();
+    final before = c.read(gameSessionProvider)!.current;
+    ctl.undo();
+    expect(c.read(gameSessionProvider)!.current, same(before));
+    ctl.undo(rewarded: true);
+    expect(c.read(gameSessionProvider)!.current.moveNumber, 0);
+    expect(c.read(gameSessionProvider)!.aiUndosLeft, 0);
+    ctl.restart();
+    expect(c.read(gameSessionProvider)!.aiUndosLeft, 1);
+  });
+
   test('nước đi → lô animation → xong thì HUD cập nhật và tự lưu', () async {
     final c = await makeContainer();
     final ctl = c.read(gameSessionProvider.notifier);

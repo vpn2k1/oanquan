@@ -106,6 +106,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get undo => 'Đi lại';
 
   @override
+  String get undoOutTitle => 'Hết lượt đi lại';
+
+  @override
+  String get undoOutBody => 'Xem một quảng cáo ngắn để nhận thêm lượt đi lại?';
+
+  @override
+  String get undoWatchAd => 'Xem quảng cáo';
+
+  @override
   String get hint => 'Gợi ý';
 
   @override

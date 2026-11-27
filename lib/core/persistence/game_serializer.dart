@@ -59,6 +59,7 @@ abstract final class GameSerializer {
   static String encodeSave(SavedGame g) => jsonEncode({
     'schemaVersion': schemaVersion,
     'savedAt': g.savedAt.toIso8601String(),
+    'aiUndosLeft': g.aiUndosLeft,
     'initial': stateToJson(g.initial),
     'current': stateToJson(g.current),
   });
@@ -74,6 +75,7 @@ abstract final class GameSerializer {
       initial: stateFromJson(j['initial'] as Map<String, dynamic>),
       current: stateFromJson(j['current'] as Map<String, dynamic>),
       savedAt: DateTime.parse(j['savedAt'] as String),
+      aiUndosLeft: (j['aiUndosLeft'] as int? ?? 1).clamp(0, 1),
     );
   }
 }
@@ -83,8 +85,10 @@ class SavedGame {
     required this.initial,
     required this.current,
     required this.savedAt,
+    this.aiUndosLeft = 1,
   });
   final GameState initial;
   final GameState current;
   final DateTime savedAt;
+  final int aiUndosLeft;
 }

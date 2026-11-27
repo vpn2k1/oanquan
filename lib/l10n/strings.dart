@@ -43,6 +43,9 @@ abstract final class Strings {
   static String aiThinking(Object name) => _l.aiThinking(name);
   static String get animating => _l.animating;
   static String get undo => _l.undo;
+  static String get undoOutTitle => _l.undoOutTitle;
+  static String get undoOutBody => _l.undoOutBody;
+  static String get undoWatchAd => _l.undoWatchAd;
   static String get hint => _l.hint;
   static String get rules => _l.rules;
   static String get pause => _l.pause;

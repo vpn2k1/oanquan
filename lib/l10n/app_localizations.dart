@@ -272,6 +272,24 @@ abstract class AppLocalizations {
   /// **'Đi lại'**
   String get undo;
 
+  /// No description provided for @undoOutTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết lượt đi lại'**
+  String get undoOutTitle;
+
+  /// No description provided for @undoOutBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem một quảng cáo ngắn để nhận thêm lượt đi lại?'**
+  String get undoOutBody;
+
+  /// No description provided for @undoWatchAd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem quảng cáo'**
+  String get undoWatchAd;
+
   /// No description provided for @hint.
   ///
   /// In vi, this message translates to:

@@ -18,6 +18,7 @@ import 'hud.dart';
 import 'widgets/board_zoom.dart';
 import 'widgets/game_dialogs.dart';
 import 'widgets/game_hud_buttons.dart';
+import 'widgets/undo_gate.dart';
 import 'widgets/game_rails.dart';
 
 class GameScreen extends ConsumerStatefulWidget {
@@ -78,6 +79,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     super.dispose();
   }
 
+  final _undoQuota = UndoQuota();
+
   void _apply(GameSessionState? s) {
     final g = _game;
     if (s == null || g == null || !mounted) return;
@@ -97,7 +100,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       _resultShown = true;
       Future.delayed(const Duration(milliseconds: 900), () {
         if (mounted && ref.read(gameSessionProvider)?.current.isOver == true) {
-          context.pushReplacement(Routes.result);
+          final players = ref.read(gameSessionProvider)!.current.players;
+          showResultAfterAd(context, force: !players.any((p) => p.isAi));
         }
       });
     }
@@ -161,7 +165,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     g.setDark(Theme.of(context).brightness == Brightness.dark);
     g.devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
     VoidCallback? onUndo;
-    if (s.canUndo) onUndo = notifier.undo;
+    if (s.canUndo) onUndo = () => _undoQuota.undoSession(context, ref);
     VoidCallback? onHint;
     if (s.humanTurn && !s.busy) onHint = notifier.requestHint;
     final buttons = GameHudButtons(

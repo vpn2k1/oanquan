@@ -34,6 +34,7 @@ class GameSessionState {
     this.aiThinking = false,
     this.hint,
     this.syncToken = 0,
+    this.aiUndosLeft = 1,
   });
 
   final GameState initial;
@@ -49,6 +50,7 @@ class GameSessionState {
 
   /// Tăng khi bàn cần đồng bộ cứng (ván mới, undo, khôi phục).
   final int syncToken;
+  final int aiUndosLeft;
 
   bool get busy => pending != null || aiThinking;
   bool get hasHuman => current.players.any((p) => p.type == PlayerType.human);
@@ -69,6 +71,7 @@ class GameSessionState {
     Move? hint,
     bool clearHint = false,
     int? syncToken,
+    int? aiUndosLeft,
   }) {
     var nextPending = pending ?? this.pending;
     if (clearPending) nextPending = null;
@@ -82,6 +85,7 @@ class GameSessionState {
       aiThinking: aiThinking ?? this.aiThinking,
       hint: nextHint,
       syncToken: syncToken ?? this.syncToken,
+      aiUndosLeft: aiUndosLeft ?? this.aiUndosLeft,
     );
   }
 }
@@ -156,6 +160,7 @@ class GameSessionController extends Notifier<GameSessionState?> {
     _session++;
     state = GameSessionState(
       initial: g.initial,
+      aiUndosLeft: g.aiUndosLeft,
       current: g.current,
       shown: g.current,
       syncToken: (state?.syncToken ?? 0) + 1,
@@ -203,9 +208,11 @@ class GameSessionController extends Notifier<GameSessionState?> {
     }
   }
 
-  void undo() {
+  void undo({bool rewarded = false}) {
     final st = state;
     if (st == null || !st.canUndo) return;
+    final againstAi = st.current.players.any((p) => p.isAi);
+    if (againstAi && st.aiUndosLeft <= 0 && !rewarded) return;
     final h = st.current.history;
     var i = h.length - 1;
     while (i >= 0 && st.current.players[h[i].playerId].isAi) {
@@ -213,9 +220,12 @@ class GameSessionController extends Notifier<GameSessionState?> {
     }
     if (i < 0) return;
     final s = const Replay().replay(st.initial, h.sublist(0, i));
+    var undosLeft = st.aiUndosLeft;
+    if (againstAi && undosLeft > 0) undosLeft--;
     state = st.copyWith(
       current: s,
       shown: s,
+      aiUndosLeft: undosLeft,
       clearHint: true,
       syncToken: st.syncToken + 1,
     );
@@ -266,6 +276,7 @@ class GameSessionController extends Notifier<GameSessionState?> {
         initial: st.initial,
         current: st.current,
         savedAt: DateTime.now(),
+        aiUndosLeft: st.aiUndosLeft,
       ),
     );
   }

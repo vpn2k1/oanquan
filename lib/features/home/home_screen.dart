@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/ads/banner_ad_box.dart';
 import '../../app/folk_art.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
@@ -85,6 +86,7 @@ class HomeScreen extends ConsumerWidget {
       ),
     ];
     return Scaffold(
+      bottomNavigationBar: const SafeArea(child: BannerAdBox()),
       body: AppBackground(
         child: SafeArea(
           // Ngang hay dọc đều xếp một cột: logo trên, các nút bên dưới.
