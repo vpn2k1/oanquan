@@ -33,16 +33,15 @@ class _UpdateGateState extends State<UpdateGate> {
     if (!mounted || need == UpdateNeeded.none) return;
     final store = result.store;
     // Nhắc nhẹ mà người chơi vừa bấm "Để sau" cho đúng bản này → thôi.
-    if (need == UpdateNeeded.soft && store != null) {
+    if (store != null) {
       if (await UpdateSnooze.isSnoozed(store.id)) return;
       if (!mounted) return;
     }
     _shown = true;
     await showDialog<void>(
       context: context,
-      barrierDismissible: need == UpdateNeeded.soft,
-      builder: (_) =>
-          UpdateDialog(required: need == UpdateNeeded.required, store: store),
+      barrierDismissible: true,
+      builder: (_) => UpdateDialog(store: store),
     );
   }
 
@@ -51,15 +50,11 @@ class _UpdateGateState extends State<UpdateGate> {
 }
 
 class UpdateDialog extends StatelessWidget {
-  /// true: bản đang cài thấp hơn phiên bản tối thiểu, không cho "Để sau".
-  final bool required;
-
   /// Bản mới trên store (nếu biết): tên phiên bản, link, cập nhật trong app.
   final StoreUpdate? store;
-  const UpdateDialog({super.key, required this.required, this.store});
+  const UpdateDialog({super.key, this.store});
 
   String get _message {
-    if (required) return Strings.updateRequiredMsg;
     final version = store?.version;
     if (version != null) return Strings.updateVersionMsg(version);
     return Strings.updateSoftMsg;
@@ -88,25 +83,21 @@ class UpdateDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: !required,
-      child: AlertDialog(
-        title: Text(Strings.updateTitle),
-        content: Text(_message),
-        actions: [
-          if (!required)
-            TextButton(
-              key: const Key('updateLater'),
-              onPressed: () => _later(context),
-              child: Text(Strings.updateLater),
-            ),
-          FilledButton(
-            key: const Key('updateNow'),
-            onPressed: _update,
-            child: Text(Strings.updateNow),
-          ),
-        ],
-      ),
+    return AlertDialog(
+      title: Text(Strings.updateTitle),
+      content: Text(_message),
+      actions: [
+        TextButton(
+          key: const Key('updateLater'),
+          onPressed: () => _later(context),
+          child: Text(Strings.updateLater),
+        ),
+        FilledButton(
+          key: const Key('updateNow'),
+          onPressed: _update,
+          child: Text(Strings.updateNow),
+        ),
+      ],
     );
   }
 }

@@ -9,6 +9,7 @@ import '../features/settings/settings_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/strings.dart';
 import '../l10n/strings_scope.dart';
+import 'layout/adaptive_frame.dart';
 import 'router.dart';
 import 'theme.dart';
 
@@ -58,7 +59,9 @@ class OQuanApp extends ConsumerWidget {
             GlobalCupertinoLocalizations.delegate,
           ],
           routerConfig: router,
-          builder: (context, child) => StringsScope(child: child!),
+          // Bàn tự co theo khung (không giới hạn bề ngang); chỉ tránh nếp gập.
+          builder: (context, child) =>
+              AdaptiveFrame(child: StringsScope(child: child!)),
         ),
       ),
     );

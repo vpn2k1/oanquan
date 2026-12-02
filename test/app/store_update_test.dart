@@ -87,7 +87,6 @@ void main() {
     await pumpDialog(
       t,
       const UpdateDialog(
-        required: false,
         store: StoreUpdate(id: '1.2.0', version: '1.2.0'),
       ),
     );
@@ -97,10 +96,10 @@ void main() {
     expect(find.byKey(const Key('updateNow')), findsOneWidget);
   });
 
-  testWidgets('popup bắt buộc không có "Để sau"', (t) async {
-    await pumpDialog(t, const UpdateDialog(required: true));
+  testWidgets('popup luôn có "Để sau"', (t) async {
+    await pumpDialog(t, const UpdateDialog());
     await t.pump();
-    expect(find.byKey(const Key('updateLater')), findsNothing);
+    expect(find.byKey(const Key('updateLater')), findsOneWidget);
     expect(find.byKey(const Key('updateNow')), findsOneWidget);
   });
 }
