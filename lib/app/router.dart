@@ -26,6 +26,12 @@ abstract final class Routes {
 final routerProvider = Provider<GoRouter>(
   (ref) => GoRouter(
     initialLocation: Routes.home,
+    // App Link https://api.vpndigital.io.vn/o-quan-viet/... opens home.
+    redirect: (_, state) =>
+        state.uri.path == '/o-quan-viet' ||
+            state.uri.path.startsWith('/o-quan-viet/')
+        ? Routes.home
+        : null,
     routes: [
       GoRoute(path: '/', redirect: (_, _) => Routes.home),
       GoRoute(

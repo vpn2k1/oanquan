@@ -48,6 +48,24 @@ void main() {
     expect(find.byKey(const Key('playNow')), findsOneWidget);
   });
 
+  testWidgets('shared-domain app links open home', (tester) async {
+    final c = await pumpApp(tester, const Size(812, 375));
+    final router = c.read(routerProvider);
+    for (final link in ['/o-quan-viet', '/o-quan-viet/game/123?ref=share']) {
+      router.go(link);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(router.state.uri.path, Routes.home);
+      expect(find.byKey(const Key('playNow')), findsOneWidget);
+    }
+    router.go('/o-quan-viet-other');
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(
+      router.routerDelegate.currentConfiguration.uri.path,
+      '/o-quan-viet-other',
+    );
+    expect(find.byKey(const Key('playNow')), findsNothing);
+  });
+
   const sizes = {
     'mobile-landscape': Size(812, 375),
     'tablet-landscape': Size(1180, 820),
